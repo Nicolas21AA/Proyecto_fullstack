@@ -1,24 +1,25 @@
 const express = require('express');
+const cors = require('cors');   // <--- Importar CORS
 require('dotenv').config();
-const pool = require('./src/config/db')
+const pool = require('./src/config/db');
 
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-app.use(express.json());
+// Middlewares
+app.use(cors());                // <--- Habilitar CORS para todas las rutas
+app.use(express.json());        // <--- Habilitar JSON en el body de las peticiones
 
-//Ruta raiz
+// Ruta raiz
+app.get("/", (req, res) => {
+    res.send("Servidor Node.js + Express + PostgreSQL");
+});
 
-app.get("/", (req, res)=>{
-    res.send("Servidor Node.js + Express + PostgresSQL");
-})
-
-
-// Importar y usar rutas de usuarios
-
-//1. Importar el enrutador de usuarios
-const rutas = require ('./src/routes/index');
-//2. Usar el enrutador de usuario con el prefijo /api/user
+// Importar y usar rutas de la API
+const rutas = require('./src/routes/index');
 app.use("/api", rutas);
-//3. app listen en el puerto definido
-app.listen(PORT, ()=> console.log(`El servidor escuchando en el puerto ${PORT}`));
+
+// Iniciar servidor
+app.listen(PORT, () => {
+    console.log(`Servidor escuchando en el puerto ${PORT}`);
+});
